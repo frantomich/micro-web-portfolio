@@ -1,93 +1,275 @@
 # micro-web-portfolio
+Aplicação web de gestão de carteira de investimentos construída com arquitetura de microsserviços. Permite ao usuário cadastrar, visualizar, editar e remover ativos financeiros de diferentes categorias, além de exibir um resumo consolidado da carteira.
 
+---
 
+## Sumário
 
-## Getting started
+- [Visão Geral](#visão-geral)
+- [Arquitetura](#arquitetura)
+- [Tecnologias](#tecnologias)
+- [Estrutura do Projeto](#estrutura-do-projeto)
+- [Pré-requisitos](#pré-requisitos)
+- [Como Executar](#como-executar)
+  - [1. Banco de Dados (Docker)](#1-banco-de-dados-docker)
+  - [2. Name Server (Eureka)](#2-name-server-eureka)
+  - [3. Investments Service](#3-investments-service)
+  - [4. Gateway](#4-gateway)
+  - [5. Frontend](#5-frontend)
+- [Endpoints da API](#endpoints-da-api)
+- [Tipos de Investimento](#tipos-de-investimento)
+- [Variáveis de Ambiente / Configurações](#variáveis-de-ambiente--configurações)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+---
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Visão Geral
 
-## Add your files
+O **micro-web-portfolio** é uma SPA (Single Page Application) integrada a um backend composto por microsserviços Spring Boot. O usuário pode gerenciar sua carteira de investimentos registrando ativos (ações, criptoativos, fundos, renda fixa, etc.) e acompanhando o total investido por categoria em um painel visual.
 
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+---
+
+## Arquitetura
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/frantomich-group/micro-web-portfolio.git
-git branch -M main
-git push -uf origin main
+Usuário
+  │
+  ▼
+Frontend (React) ──── HTTP ────► Gateway (porta 8080)
+                                      │
+                    ┌─────────────────┴──────────────────┐
+                    │                                     │
+                    ▼                                     ▼
+          investments-service                    (outros serviços futuros)
+             (porta 5000)
+                    │
+                    ▼
+             PostgreSQL 17
+           (db-investments)
+                    
+Name Server / Eureka (porta 8761)  ◄── registros de todos os serviços
 ```
 
-## Integrate with your tools
+- O **frontend** se comunica exclusivamente com o **Gateway** (`http://localhost:8080`).
+- O **Gateway** resolve o serviço de destino via **Eureka** (load balancer interno `lb://investments-service`).
+- O **Name Server** (Netflix Eureka) centraliza o registro e a descoberta de serviços.
 
-* [Set up project integrations](https://gitlab.com/frantomich-group/micro-web-portfolio/-/settings/integrations)
+---
 
-## Collaborate with your team
+## Tecnologias
 
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Backend
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | Java 17 |
+| Framework | Spring Boot 4.0.2 |
+| API REST | Spring Web MVC |
+| Persistência | Spring Data JPA + Hibernate |
+| Banco de dados | PostgreSQL 17 |
+| Service Discovery | Spring Cloud Netflix Eureka |
+| API Gateway | Spring Cloud Gateway |
+| Utilitários | Lombok |
+| Build | Maven |
 
-## Test and Deploy
+### Frontend
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | TypeScript 5.9 |
+| Framework | React 19 |
+| Bundler | Vite 7 |
+| Estilização | Tailwind CSS 4 |
+| Componentes | Radix UI + shadcn/ui |
+| Gráficos | Recharts |
+| Roteamento | React Router Dom 7 |
+| HTTP Client | Axios |
+| Datas | date-fns + react-day-picker |
+| Notificações | Sonner |
 
-Use the built-in continuous integration in GitLab.
+### Infraestrutura
+| Camada | Tecnologia |
+|---|---|
+| Contêiner | Docker + Docker Compose |
+| Banco de dados | PostgreSQL 17.6 (imagem oficial) |
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+---
 
-***
+## Estrutura do Projeto
 
-# Editing this README
+```
+micro-web-portfolio/
+├── backend/
+│   ├── gateway/                  # API Gateway (Spring Cloud Gateway) — porta 8080
+│   ├── investments-service/      # Microsserviço de investimentos — porta 5000
+│   └── name-server/              # Service Discovery (Eureka Server) — porta 8761
+├── frontend/                     # SPA React + TypeScript
+│   └── src/
+│       ├── components/           # Componentes reutilizáveis (Header, Card, Chart, etc.)
+│       ├── dialogs/              # Modais de criação, edição, exclusão e gráfico
+│       ├── pages/home/           # Página principal da carteira
+│       ├── services/api.ts       # Cliente HTTP (Axios) apontando para o Gateway
+│       └── types/                # Tipagens TypeScript (Investment, Summary, etc.)
+└── infra/
+    ├── database/
+    │   └── create-database-investments.sql   # Script de inicialização do banco
+    └── docker/
+        └── docker-compose-dev.yml            # Sobe o PostgreSQL para desenvolvimento
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+---
 
-## Suggestions for a good README
+## Pré-requisitos
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+- **Docker** e **Docker Compose**
+- **Java 17+** e **Maven 3.9+**
+- **Node.js 20+** e **npm 10+**
 
-## Name
-Choose a self-explaining name for your project.
+---
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Como Executar
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### 1. Banco de Dados (Docker)
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```bash
+cd infra/docker
+docker compose -f docker-compose-dev.yml up -d
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Isso sobe um container PostgreSQL 17.6 na porta `5432` e executa automaticamente o script `create-database-investments.sql`, criando o banco `db-investments` e o usuário `user-investments`.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+---
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### 2. Name Server (Eureka)
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+cd backend/name-server
+./mvnw spring-boot:run
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Acesse o painel do Eureka em: [http://localhost:8761](http://localhost:8761)
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+---
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### 3. Investments Service
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bash
+cd backend/investments-service
+./mvnw spring-boot:run
+```
 
-## License
-For open source projects, say how it is licensed.
+O serviço sobe na porta `5000` e se registra automaticamente no Eureka.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+---
+
+### 4. Gateway
+
+```bash
+cd backend/gateway
+./mvnw spring-boot:run
+```
+
+O gateway sobe na porta `8080`, descobre o `investments-service` via Eureka e roteia as requisições.
+
+---
+
+### 5. Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Acesse a aplicação em: [http://localhost:5173](http://localhost:5173)
+
+> O frontend também é acessível via gateway em [http://localhost:8080](http://localhost:8080).
+
+---
+
+## Endpoints da API
+
+Todos os endpoints são acessíveis pelo gateway em `http://localhost:8080/investments`.
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `POST` | `/investments` | Cadastrar novo investimento |
+| `GET` | `/investments` | Listar todos os investimentos |
+| `GET` | `/investments/{id}` | Buscar investimento por UUID |
+| `GET` | `/investments?symbol={symbol}` | Buscar investimento por símbolo (ticker) |
+| `GET` | `/investments?type={type}` | Listar investimentos por tipo |
+| `GET` | `/investments/by_quantity/less_than/{limit}` | Listar com quantidade menor que o limite |
+| `GET` | `/investments/by_quantity/greater_than/{limit}` | Listar com quantidade maior que o limite |
+| `GET` | `/investments/by_purchase_price/less_than/{limit}` | Listar com preço de compra menor que o limite |
+| `GET` | `/investments/by_purchase_price/greater_than/{limit}` | Listar com preço de compra maior que o limite |
+| `PUT` | `/investments` | Atualizar investimento existente |
+| `DELETE` | `/investments/{id}` | Remover investimento por UUID |
+| `GET` | `/investments/summary` | Resumo da carteira (total investido, contagem e distribuição por tipo) |
+
+### Exemplo de payload — Investimento
+
+```json
+{
+  "type": "ACAO",
+  "symbol": "PETR4",
+  "quantity": 100,
+  "purchasePrice": 38.50,
+  "purchaseDate": "2024-01-15"
+}
+```
+
+### Exemplo de resposta — Resumo (`/investments/summary`)
+
+```json
+{
+  "totalInvested": 12500.00,
+  "assetCount": 8,
+  "totalByType": {
+    "ACAO": 7000.00,
+    "CRIPTO": 3000.00,
+    "FIXA": 2500.00
+  }
+}
+```
+
+---
+
+## Tipos de Investimento
+
+| Enum | Descrição |
+|---|---|
+| `ACAO` | Ação |
+| `CRIPTO` | Criptoativo |
+| `FUNDO` | Fundo de Investimento |
+| `FIXA` | Renda Fixa |
+| `OUTRO` | Outro |
+
+---
+
+## Variáveis de Ambiente / Configurações
+
+### `investments-service` — `application.properties`
+
+| Propriedade | Valor padrão | Descrição |
+|---|---|---|
+| `server.port` | `5000` | Porta do serviço |
+| `spring.datasource.url` | `jdbc:postgresql://localhost:5432/db-investments` | URL do banco |
+| `spring.datasource.username` | `user-investments` | Usuário do banco |
+| `spring.datasource.password` | `bazinga123` | Senha do banco |
+| `spring.jpa.hibernate.ddl-auto` | `update` | Política de DDL |
+
+### `gateway` — `application.properties`
+
+| Propriedade | Valor padrão | Descrição |
+|---|---|---|
+| `server.port` | `8080` | Porta do gateway |
+| `eureka.client.service-url.defaultZone` | `http://localhost:8761/eureka` | Endereço do Eureka |
+
+### `name-server` — `application.properties`
+
+| Propriedade | Valor padrão | Descrição |
+|---|---|---|
+| `server.port` | `8761` | Porta do Eureka Server |
+
+---
+
+## Licença
+
+Consulte o arquivo [LICENSE](LICENSE) para mais informações.

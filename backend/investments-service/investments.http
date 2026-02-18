@@ -1,0 +1,68 @@
+@URL = http://localhost:5000
+
+###
+
+POST {{URL}}/investments
+Content-Type: application/json
+
+{
+  "type": "Criptoativo",
+  "symbol": "BTC",
+  "quantity": 3,
+  "purchasePrice": 1000.0,
+  "purchaseDate": "2015-11-23"
+}
+
+###
+
+GET {{URL}}/investments
+
+###
+
+GET {{URL}}/investments/cb1f2769-af4e-464a-b670-0d64c405edcd
+
+###
+
+GET {{URL}}/investments?symbol=BTC
+
+###
+
+GET {{URL}}/investments?type=CRIPTO
+
+###
+
+GET {{URL}}/investments/by_quantity/less_than/4
+
+###
+
+GET {{URL}}/investments/by_quantity/greater_than/4
+
+###
+
+GET {{URL}}/investments/by_purchase_price/less_than/500
+
+###
+
+GET {{URL}}/investments/by_purchase_price/greater_than/500
+
+###
+
+PUT {{URL}}/investments
+Content-Type: application/json
+
+{
+  "id": "cb1f2769-af4e-464a-b670-0d64c405edcd",
+  "quantity": 10
+}
+
+###
+
+DELETE {{URL}}/investments/cb1f2769-af4e-464a-b670-0d64c405edcd
+
+###
+
+GET {{URL}}/investments/types
+
+###
+
+GET {{URL}}/investments/summary
