@@ -2,7 +2,6 @@ package br.edu.ufop.web.investments.controllers;
 
 import br.edu.ufop.web.investments.dtos.InvestmentDTO;
 import br.edu.ufop.web.investments.dtos.SummaryDTO;
-import br.edu.ufop.web.investments.entities.InvestmentEntity;
 import br.edu.ufop.web.investments.enums.InvestmentTypeEnum;
 import br.edu.ufop.web.investments.services.InvestmentService;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

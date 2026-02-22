@@ -5,7 +5,6 @@ import br.edu.ufop.web.investments.enums.InvestmentTypeEnum;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

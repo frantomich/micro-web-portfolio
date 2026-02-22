@@ -1,0 +1,11 @@
+# Image base do PostgreSQL
+FROM postgres:17.6
+
+# Script para criar o banco de dados e a tabela de investimentos
+COPY ./create-database-investments.sql /docker-entrypoint-initdb.d/create-database-investments.sql
+
+# Expõe a porta padrão do PostgreSQL
+EXPOSE 5432
+
+# Comando para iniciar o PostgreSQL quando o container for executado
+ENTRYPOINT ["docker-entrypoint.sh", "postgres"]

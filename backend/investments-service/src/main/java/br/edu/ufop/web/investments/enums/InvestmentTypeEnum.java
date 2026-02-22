@@ -15,7 +15,9 @@ public enum InvestmentTypeEnum {
     CRIPTO(2, "Criptoativo"),
     FUNDO(3, "Fundo de Investimento"),
     FIXA(4, "Renda Fixa"),
-    OUTRO(5, "Outro");
+    COMMODITY(5, "Commodity"),
+    ETF(6, "ETF"),
+    OUTRO(7, "Outro");
 
     private Integer id;
     private String description;

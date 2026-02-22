@@ -1,3 +1,6 @@
+import { UpdateInvestmentDialog } from '@/dialogs/UpdateInvestmentDialog'
+import { DeleteInvestmentDialog } from '@/dialogs/DeleteInvestimentDialog'
+
 import {
     Card,
     CardHeader,
@@ -8,9 +11,8 @@ import {
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Button } from '@/components/ui/button'
 import { SquarePen, Trash } from 'lucide-react'
-import { UpdateInvestmentDialog } from '../dialogs/UpdateInvestmentDialog'
+
 import type { Investment } from '@/types/Investment'
-import { DeleteInvestmentDialog } from '../dialogs/DeleteInvestimentDialog'
 
 interface InvestmentCardProps {
     investment: Investment

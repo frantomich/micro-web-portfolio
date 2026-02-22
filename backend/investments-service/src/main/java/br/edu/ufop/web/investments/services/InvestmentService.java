@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -100,7 +99,7 @@ public class InvestmentService {
 
     public SummaryDTO getSummary() {
         List<InvestmentEntity> investmentEntityList = investmentRepository.findAll();
-        if (investmentEntityList.isEmpty()) return new SummaryDTO(BigDecimal.ZERO, Map.of(), 0l);
+        if (investmentEntityList.isEmpty()) return new SummaryDTO(BigDecimal.ZERO, Map.of(), 0L);
 
         //Realiza o cálculo do valor total investido:
         BigDecimal totalInvested = investmentEntityList.stream()

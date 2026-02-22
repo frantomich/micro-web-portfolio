@@ -35,12 +35,13 @@ function isValidDate(date: Date | undefined) {
 
 interface DatePickerInputProps {
   id?: string
+  name?: string
   required?: boolean
   defaultDate?: Date
   onDateChange?(value: Date): void
 }
 
-export function DatePickerInput({id, required = false, defaultDate = new Date, onDateChange}: DatePickerInputProps) {
+export function DatePickerInput({id, name, required = false, defaultDate = new Date, onDateChange}: DatePickerInputProps) {
   
   const [open, setOpen] = useState(false)
 
@@ -53,10 +54,11 @@ export function DatePickerInput({id, required = false, defaultDate = new Date, o
   }, [date]);
 
   return (
-    <Field id={id} className="mx-auto w-48">
+    <Field className="mx-auto w-48">
       <InputGroup>
         <InputGroupInput
-          id="date-required"
+          id={id}
+          name={name}
           value={value}
           placeholder="DD/MM/AAAA"
           onChange={(e) => {

@@ -1,4 +1,4 @@
+.gitignore
 .directory
 .vscode
 .idea
-infra/database/pgsql-data

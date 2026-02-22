@@ -113,14 +113,14 @@ export function CreateInvestmentDialog({children, onSuccess}: CreateInvestmentDi
                     <FieldGroup>
                         <Field>
                             <FieldLabel htmlFor='symbol-input'>Símbolo</FieldLabel>
-                            <Input id='symbol-input' type='text' onChange={(e) => setSymbol(e.target.value)} required/>
+                            <Input id='symbol-input' name='symbol-input' type='text' onChange={(e) => setSymbol(e.target.value)} required/>
                         </Field>
 
                         <Field>
                             <FieldLabel htmlFor='type-select'>Tipo</FieldLabel>
                             <Select onValueChange={(value) => setType(value)} required>
                                 
-                                <SelectTrigger id='type-select' className='w-full'>
+                                <SelectTrigger id='type-select' name='type-select' className='w-full'>
                                     <SelectValue placeholder='Selecione um tipo' />
                                 </SelectTrigger>
 
@@ -137,20 +137,20 @@ export function CreateInvestmentDialog({children, onSuccess}: CreateInvestmentDi
 
                         <Field>
                             <FieldLabel htmlFor='quantity-input'>Quantidade</FieldLabel>
-                            <Input id='quantity-input' type='number' defaultValue='1' min='1' step='1' onChange={(e) => setQuantity(e.target.valueAsNumber)} required/>
+                            <Input id='quantity-input' name='quantity-input' type='number' defaultValue='1' min='1' step='1' onChange={(e) => setQuantity(e.target.valueAsNumber)} required/>
                         </Field>
 
                         <Field>
                             <FieldLabel htmlFor='purchase-price-input'>Valor da compra</FieldLabel>
                             <InputGroup>
                                 <InputGroupAddon><InputGroupText>R$</InputGroupText></InputGroupAddon>
-                                <InputGroupInput id='purchase-price-input' type='number' min='0.00' step='0.01' placeholder='0,00' onChange={(e) => setPurchasePrice(e.target.valueAsNumber)} required/>
+                                <InputGroupInput id='purchase-price-input' name='purchase-price-input' type='number' min='0.00' step='0.01' placeholder='0,00' onChange={(e) => setPurchasePrice(e.target.valueAsNumber)} required/>
                             </InputGroup>
                         </Field>
 
                         <Field>
                             <FieldLabel htmlFor='purchase-date-input'>Data da compra</FieldLabel>
-                            <DatePickerInput id='purchase-date-input' onDateChange={(value) => setPurchaseDate(value.toISOString().split('T')[0])} required/>
+                            <DatePickerInput id='purchase-date-input' name='purchase-date-input' onDateChange={(value) => setPurchaseDate(value.toISOString().split('T')[0])} required/>
                         </Field>
                     </FieldGroup>
                     

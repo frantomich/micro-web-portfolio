@@ -6,9 +6,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.util.Arrays;
-
 @Component
 @RequiredArgsConstructor
 public class InvestmentUseCase {

@@ -1,0 +1,35 @@
+# ==========================================
+# ESTÁGIO 1: BUILD
+# ==========================================
+
+# Usa a imagem oficial do Maven para compilar o projeto
+FROM maven:3.9.12-eclipse-temurin-17 AS builder
+
+# Define a pasta de trabalho dentro do container de build
+WORKDIR /build
+
+# Copia o arquivo pom.xml e a pasta src para dentro do container
+COPY pom.xml .
+COPY src ./src
+
+# Executa o Maven para compilar o projeto e gerar o .jar
+RUN mvn clean package -DskipTests
+
+# ==========================================
+# ESTÁGIO 2: RUNTIME
+# ==========================================
+
+# Imagem base com Java 17
+FROM eclipse-temurin:17-jre
+
+# Define o diretório de trabalho dentro do container
+WORKDIR /app
+
+# Copia o arquivo .jar gerado para dentro do container e o renomeia para app.jar
+COPY --from=builder /build/target/*.jar app.jar
+
+# Expõe a porta da aplicação
+EXPOSE 8761
+
+# Comando que será executado quando o container iniciar
+ENTRYPOINT ["java", "-jar", "app.jar"]

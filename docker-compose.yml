@@ -1,0 +1,80 @@
+
+name: micro-web-portfolio
+
+services:
+
+  pgsql:
+    container_name: pgsql
+    build:
+      context: ./database
+      dockerfile: dockerfile
+    environment:
+      POSTGRES_USER: supervisor
+      POSTGRES_PASSWORD: bazinga123
+    networks:
+      - infra
+    ports:
+      - "5432:5432"
+
+  name-server:
+    container_name: name-server
+    build:
+      context: ./backend/name-server
+      dockerfile: dockerfile
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+    networks:
+      - infra
+    ports:
+      - "8761:8761"
+
+  gateway:
+    container_name: gateway
+    depends_on:
+      - name-server
+    build:
+      context: ./backend/gateway
+      dockerfile: dockerfile
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+    networks:
+      - infra
+    ports:
+      - "8080:8080"
+
+  investments-service:
+    container_name: investments-service
+    depends_on:
+      - name-server
+      - pgsql
+    build:
+      context: ./backend/investments-service
+      dockerfile: dockerfile
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://pgsql:5432/postgres
+      - SPRING_DATASOURCE_USERNAME=supervisor
+      - SPRING_DATASOURCE_PASSWORD=bazinga123
+    networks:
+      - infra
+    ports:
+      - "5000:5000"
+
+  frontend:
+    container_name: frontend
+    depends_on:
+      - gateway
+    build:
+      context: ./frontend
+      dockerfile: dockerfile
+    environment:
+      - NODE_ENV=production
+    networks:
+      - infra
+    ports:
+      - "80:80"
+    restart: always
+
+networks:
+  infra:
+    driver: bridge
