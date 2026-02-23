@@ -47,29 +47,29 @@ Os tipos de investimento suportados são:
 ## Arquitetura
 
 ```
-                         ┌─────────────────────────────────────┐
-                         │             name-server             │
-                         │       Eureka Service Registry       │
-                         │                :8761                │
-                         └──────────────────┬──────────────────┘
-(usuário)                                   │ registro/descoberta
-    │              ┌────────────────────────┼───────────────────────┐
-    │              │                        │                       │
-    │     ┌────────┴────────┐    ┌──────────┴───────────┐   ┌───────┴──────┐
-    │     │     gateway     │    │  investments-service │   │   frontend   │
-    └────▶│  Spring Gateway │───▶│   Spring Boot REST   │   │  React/Vite  │
-          │      :8080      │    │        :5000         │   │     :80      │
-          └────┬────────────┘    └──────────┬───────────┘   └───┬──────────┘
-               │        ▲                   │                   │     ▲
-               │        │                   ▼                   │     │
-               │        │           ┌────────────────┐          │     │
-               │   HTTP requests    │   PostgreSQL   │          │     │
-               │   do frontend      │     :5432      │          │     │
-               │        │           └────────────────┘          │     │
-               │        │                                       │     │
-               │        └───────────────────────────────────────┘     │
-               │                                                      │
-               └────────────── usuário é redirecionado ───────────────┘
+                             ┌───────────────────────────┐
+                             │        name-server        │
+                             │  Eureka Service Registry  │
+                             │           :8761           │
+                             └─────────────┬─────────────┘
+(usuário)                                  │ registro/descoberta
+    │             ┌────────────────────────┼───────────────────────┐
+    │             │                        │                       │
+    │    ┌────────┴────────┐    ┌──────────┴───────────┐   ┌───────┴──────┐
+    │    │     gateway     │    │  investments-service │   │   frontend   │
+    └───▶│  Spring Gateway │───▶│   Spring Boot REST   │   │  React/Vite  │
+         │      :8080      │    │        :5000         │   │     :80      │
+         └────┬────────────┘    └──────────┬───────────┘   └───┬──────────┘
+              │        ▲                   │                   │     ▲
+              │        │                   ▼                   │     │
+              │        │           ┌────────────────┐          │     │
+              │   HTTP requests    │   PostgreSQL   │          │     │
+              │   do frontend      │     :5432      │          │     │
+              │        │           └────────────────┘          │     │
+              │        │                                       │     │
+              │        └───────────────────────────────────────┘     │
+              │                                                      │
+              └────────────── usuário é redirecionado ───────────────┘
 ```
 
 O **Gateway** atua como ponto único de entrada para o frontend: requisições para `/investments/**` são roteadas via *load balancer* (Eureka) para o `investments-service`; demais rotas são encaminhadas para o `frontend`.
@@ -85,7 +85,7 @@ O **Gateway** atua como ponto único de entrada para o frontend: requisições p
 | Spring Boot            | 4.0.2     | Framework base dos serviços              |
 | Spring Cloud           | 2025.1.0  | Gateway e Eureka (Service Discovery)     |
 | Spring Data JPA        | —         | Persistência e ORM                       |
-| PostgreSQL             | 17.6         | Banco de dados relacional                |
+| PostgreSQL             | 17.6      | Banco de dados relacional                |
 | Lombok                 | —         | Redução de boilerplate                   |
 | Maven                  | —         | Gerenciamento de dependências e build    |
 
